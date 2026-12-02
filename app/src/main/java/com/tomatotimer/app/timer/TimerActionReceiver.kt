@@ -12,6 +12,8 @@ class TimerActionReceiver : BroadcastReceiver() {
             ACTION_TOGGLE -> TimerEngine.toggle()
             ACTION_SKIP -> TimerEngine.skip()
             ACTION_ALARM -> TimerEngine.onAlarm()
+            // 자정: 위젯의 '오늘 수확'을 새 날짜로 (다음 자정 예약도 여기서 다시 해요)
+            ACTION_MIDNIGHT -> com.tomatotimer.app.widget.TimerWidget.updateAll(context)
         }
     }
 
@@ -19,11 +21,13 @@ class TimerActionReceiver : BroadcastReceiver() {
         const val ACTION_TOGGLE = "com.tomatotimer.app.action.TOGGLE"
         const val ACTION_SKIP = "com.tomatotimer.app.action.SKIP"
         const val ACTION_ALARM = "com.tomatotimer.app.action.ALARM"
+        const val ACTION_MIDNIGHT = "com.tomatotimer.app.action.MIDNIGHT"
 
         fun pending(context: Context, action: String): PendingIntent {
             val requestCode = when (action) {
                 ACTION_TOGGLE -> 1
                 ACTION_SKIP -> 2
+                ACTION_MIDNIGHT -> 4
                 else -> 3
             }
             val intent = Intent(context, TimerActionReceiver::class.java).setAction(action)

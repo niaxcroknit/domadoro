@@ -69,6 +69,8 @@ import com.tomatotimer.app.timer.TimerEngine
 import com.tomatotimer.app.tile.TimerTileService
 import com.tomatotimer.app.widget.TimerWidget
 import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -99,6 +101,55 @@ private fun SettingsContent(bottomBar: @Composable () -> Unit) {
 
     if (addingLabel) {
         AddLabelDialog(onDismiss = { addingLabel = false })
+    }
+
+    // 라벨 지우기 전에 한 번 더 물어봐요.
+    var removingLabel by remember { mutableStateOf<String?>(null) }
+    removingLabel?.let { label ->
+        ConfirmDialog(
+            title = "'$label' 라벨을 지울까요?",
+            body = "이 라벨로 딴 지난 기록은 그대로 남아요.",
+            confirm = "지우기",
+            onConfirm = { Prefs.removeLabel(label); removingLabel = null },
+            onDismiss = { removingLabel = null },
+        )
+    }
+
+    // 기록 백업·불러오기 (파일 위치는 사용자가 직접 골라요. 인터넷으로 보내지 않아요)
+    val exportLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/csv")) { uri ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        val ok = runCatching {
+            context.contentResolver.openOutputStream(uri)?.use { it.write(Prefs.exportCsv().toByteArray(Charsets.UTF_8)) }
+                ?: error("no stream")
+        }.isSuccess
+        Toast.makeText(context, if (ok) "기록을 파일로 저장했어요." else "파일을 저장하지 못했어요.", Toast.LENGTH_SHORT).show()
+    }
+    var pendingImport by remember { mutableStateOf<String?>(null) }
+    val importLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        val text = runCatching {
+            context.contentResolver.openInputStream(uri)?.use { it.readBytes().toString(Charsets.UTF_8) }
+        }.getOrNull()
+        if (text == null) {
+            Toast.makeText(context, "파일을 열지 못했어요.", Toast.LENGTH_SHORT).show()
+        } else {
+            pendingImport = text
+        }
+    }
+    pendingImport?.let { text ->
+        ConfirmDialog(
+            title = "이 파일로 기록을 바꿀까요?",
+            body = "지금 폰에 있는 기록은 지워지고 파일의 기록으로 바뀌어요. 먼저 '기록 내보내기'로 지금 기록을 저장해 두면 안전해요.",
+            confirm = "불러오기",
+            onConfirm = {
+                pendingImport = null
+                val n = Prefs.importCsv(text)
+                Toast.makeText(context,
+                    if (n == null) "도마도로 기록 파일이 아니에요. 기록은 그대로예요." else "토마토 ${n}개 기록을 불러왔어요.",
+                    Toast.LENGTH_LONG).show()
+            },
+            onDismiss = { pendingImport = null },
+        )
     }
 
     ScreenFrame(
@@ -195,13 +246,13 @@ private fun SettingsContent(bottomBar: @Composable () -> Unit) {
                 SectionTitle("집중 라벨")
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     labels.forEach { label ->
-                        Pill("$label  ×", selected = false) { Prefs.removeLabel(label) }
+                        Pill("$label  ×", selected = false) { removingLabel = label }
                     }
                     if (labels.size < Prefs.MAX_LABELS) {
                         Pill("+ 추가", selected = true) { addingLabel = true }
                     }
                 }
-                Hint("타이머 화면의 '# 라벨' 버튼으로 무엇에 집중할지 골라요. 바구니에서 라벨별로 몇 개 땄는지 볼 수 있어요. 라벨을 누르면 지워져요(기록은 남아요).")
+                Hint("타이머 화면의 '# 라벨' 버튼으로 무엇에 집중할지 골라요. 바구니에서 라벨별로 몇 개 땄는지 볼 수 있어요. 라벨을 누르면 지울 수 있어요(기록은 남아요).")
 
                 Divider()
                 // ── 끝날 때 알려주기
@@ -274,6 +325,21 @@ private fun SettingsContent(bottomBar: @Composable () -> Unit) {
                         } else {
                             Toast.makeText(context, "알림창을 내려 연필(편집) 버튼을 누르고 도마도로를 끌어다 놓아 주세요.", Toast.LENGTH_LONG).show()
                         }
+                    }
+                }
+
+                Divider()
+                // ── 기록 백업
+                SectionTitle("기록 백업")
+                Hint("바구니 기록을 파일(CSV)로 저장하고, 폰을 바꾸면 새 폰에서 불러와요. 파일은 직접 고른 곳에만 저장되고 인터넷으로 보내지 않아요.")
+                VSpace(10.dp)
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    SoftButton("기록 내보내기") {
+                        val stamp = java.time.LocalDate.now().toString().replace("-", "")
+                        runCatching { exportLauncher.launch("domadoro-기록-$stamp.csv") }
+                    }
+                    SoftButton("기록 불러오기") {
+                        runCatching { importLauncher.launch(arrayOf("text/*", "application/csv", "application/vnd.ms-excel", "application/octet-stream")) }
                     }
                 }
 
@@ -369,6 +435,24 @@ private fun openDndAccess(context: Context) {
             context.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
                 Uri.parse("package:" + context.packageName)))
         }
+}
+
+/** 확인을 한 번 더 받는 창 */
+@Composable
+private fun ConfirmDialog(title: String, body: String, confirm: String, onConfirm: () -> Unit, onDismiss: () -> Unit) {
+    val p = LocalPalette.current
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        containerColor = p.sheet,
+        title = { Text(title, color = p.sheetInk, fontWeight = FontWeight.Bold) },
+        text = { Text(body, color = p.sheetSub, fontSize = 15.sp, lineHeight = 22.sp) },
+        confirmButton = {
+            TextButton(onClick = onConfirm) { Text(confirm, color = p.primary, fontWeight = FontWeight.Bold) }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text("취소", color = p.sheetSub) }
+        },
+    )
 }
 
 /** 새 집중 라벨 이름을 입력하는 창 */

@@ -1,5 +1,6 @@
 package com.tomatotimer.app.widget
 
+import android.app.AlarmManager
 import android.app.PendingIntent
 import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
@@ -17,6 +18,8 @@ import com.tomatotimer.app.timer.Phase
 import com.tomatotimer.app.timer.TimerActionReceiver
 import com.tomatotimer.app.timer.TimerEngine
 import com.tomatotimer.app.ui.MainActivity
+import java.time.LocalDate
+import java.time.ZoneId
 
 /**
  * 홈 화면 위젯: 토마토, 남은 시간, 오늘 수확, 재생·멈춤 버튼.
@@ -28,6 +31,13 @@ class TimerWidget : AppWidgetProvider() {
     override fun onUpdate(context: Context, manager: AppWidgetManager, appWidgetIds: IntArray) {
         if (appWidgetIds.isEmpty()) return
         manager.updateAppWidget(appWidgetIds, views(context))
+        scheduleMidnight(context)
+    }
+
+    override fun onDisabled(context: Context) {
+        // 마지막 위젯을 지우면 자정 새로고침도 그만해요.
+        context.getSystemService(AlarmManager::class.java)
+            ?.cancel(TimerActionReceiver.pending(context, TimerActionReceiver.ACTION_MIDNIGHT))
     }
 
     companion object {
@@ -40,8 +50,24 @@ class TimerWidget : AppWidgetProvider() {
                 val ids = manager.getAppWidgetIds(ComponentName(context, TimerWidget::class.java))
                 if (ids.isEmpty()) return
                 manager.updateAppWidget(ids, views(context))
+                scheduleMidnight(context)
             } catch (_: Exception) {
                 // 위젯을 지원하지 않는 기기 등
+            }
+        }
+
+        /**
+         * 다음 자정(조금 지나서)에 위젯을 다시 그리도록 예약해요. 정확한 알람이 아니라 몇 분 늦을 수 있어요.
+         * 같은 예약을 덮어써서 여러 번 불러도 하나만 남아요.
+         */
+        private fun scheduleMidnight(context: Context) {
+            val am = context.getSystemService(AlarmManager::class.java) ?: return
+            val at = LocalDate.now().plusDays(1).atStartOfDay(ZoneId.systemDefault())
+                .plusMinutes(1).toInstant().toEpochMilli()
+            try {
+                am.setAndAllowWhileIdle(AlarmManager.RTC, at,
+                    TimerActionReceiver.pending(context, TimerActionReceiver.ACTION_MIDNIGHT))
+            } catch (_: Exception) {
             }
         }
 

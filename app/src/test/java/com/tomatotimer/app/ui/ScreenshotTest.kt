@@ -100,6 +100,8 @@ class ScreenshotTest {
         shot("08-settings-goal-labels")
         compose.onNodeWithText("앱을 열지 않고 시작하기").performScrollTo()
         shot("09-settings-dnd-widget")
+        compose.onNodeWithText("기록 백업").performScrollTo()
+        shot("13-settings-backup")
     }
 
     @Test fun celebration() {

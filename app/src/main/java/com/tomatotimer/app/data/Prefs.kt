@@ -203,8 +203,22 @@ object Prefs {
 
     fun addSession(minutes: Int, label: String? = null) {
         val today = LocalDate.now().toEpochDay()
-        val kept = (_sessions.value + Session(today, minutes, label?.let { cleanLabel(it) }?.ifEmpty { null }))
-            .filter { it.epochDay >= today - KEEP_DAYS }
+        saveSessions(_sessions.value + Session(today, minutes, label?.let { cleanLabel(it) }?.ifEmpty { null }))
+    }
+
+    /** 기록 백업 파일 내용(CSV) */
+    fun exportCsv(): String = RecordsCsv.write(_sessions.value)
+
+    /** 백업 파일로 기록을 바꿔요. 읽은 기록 수를 돌려주고, 형식이 다르면 null(기록은 그대로). */
+    fun importCsv(text: String): Int? {
+        val list = RecordsCsv.read(text) ?: return null
+        saveSessions(list)
+        return list.size
+    }
+
+    private fun saveSessions(list: List<Session>) {
+        val today = LocalDate.now().toEpochDay()
+        val kept = list.filter { it.epochDay >= today - KEEP_DAYS && it.epochDay <= today }
         if (::sp.isInitialized) {
             sp.edit().putString(KEY_SESSIONS, kept.joinToString("\n") { "${it.epochDay}|${it.minutes}|${it.label.orEmpty()}" }).apply()
         }
