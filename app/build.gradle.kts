@@ -11,10 +11,10 @@ android {
 
     defaultConfig {
         // 스토어 등록 ID. 한 번 올리면 바꿀 수 없어요. (코드 패키지 이름인 namespace는 그대로 둬도 돼요)
-        applicationId = "com.domadoro.app"
+        applicationId = "com.tomatotimer.app"
         minSdk = 26 // PIP(작은 창)는 Android 8.0부터 지원
         targetSdk = 36
-        versionCode = 4
+        versionCode = 5
         versionName = "1.2"
     }
 

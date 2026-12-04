@@ -80,7 +80,7 @@ app/src/main/java/com/tomatotimer/app/
 
 - 최소 지원 버전은 Android 8.0이에요 (PIP가 이때부터 지원돼요).
 - 숫자와 제목은 기기 기본 글꼴(굵게)을 써요. 디자인 기준은 `DESIGN-NOTES.md`에 있어요.
-- 스토어에 올릴 때 필요한 정보(앱 ID `com.domadoro.app`, 권한 설명 문구)는 `STORE-NOTES.md`에 있어요.
+- 스토어에 올릴 때 필요한 정보(앱 ID `com.tomatotimer.app`, 권한 설명 문구)는 `STORE-NOTES.md`에 있어요.
 - 앱이 시스템에 의해 종료됐다가 다시 열려도 남은 시간을 이어서 복원해요. 다만 강제 종료·재부팅 직후 자동 재개는 보장하지 않아요.
 - 실기기에서 확인해야 할 항목은 `BACKGROUND-TESTING.md`에 정리돼 있어요.
 - 시간 복원 단위 테스트: `app/src/test/.../TimerCheckpointTest.kt` (Android Studio에서 실행).

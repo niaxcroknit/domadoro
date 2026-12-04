@@ -1,7 +1,7 @@
 # 플레이스토어 제출 메모
 
 ## 앱 ID
-- `applicationId = "com.domadoro.app"` (스토어에 등록되는 이름, 한 번 올리면 변경 불가)
+- `applicationId = "com.tomatotimer.app"` (스토어에 등록되는 이름, 한 번 올리면 변경 불가)
 - 코드의 패키지 이름(`com.tomatotimer.app`)은 사용자에게 보이지 않아서 그대로 둬도 돼요.
 - 예전 ID(`com.tomatotimer.app`)로 설치해 둔 테스트 앱이 있다면 새 앱으로 따로 설치돼요. 예전 앱은 지워 주세요.
 
@@ -56,7 +56,7 @@ Play Console › 앱 콘텐츠 › 포그라운드 서비스 권한에서 아래
 </ko-KR>
 ```
 
-## 1.2 출시 노트 (versionCode 4)
+## 1.2 출시 노트 (versionCode 5)
 
 ```
 <ko-KR>
