@@ -14,6 +14,11 @@
     <!-- 집중하는 동안 방해 금지 켜기(설정에서 켰을 때만). 사용자가 시스템 설정에서 직접 허용해야 해요. -->
     <uses-permission android:name="android.permission.ACCESS_NOTIFICATION_POLICY" />
 
+    <!-- 하단 배너 광고(AdMob)에만 써요. 타이머와 기록은 인터넷을 쓰지 않아요. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="com.google.android.gms.permission.AD_ID" />
+
     <application
         android:name=".TomatoApp"
         android:allowBackup="true"
@@ -22,6 +27,11 @@
         android:roundIcon="@mipmap/ic_launcher"
         android:supportsRtl="true"
         android:theme="@style/Theme.TomatoTimer">
+
+        <!-- AdMob 앱 ID (~ 가 들어간 것) -->
+        <meta-data
+            android:name="com.google.android.gms.ads.APPLICATION_ID"
+            android:value="ca-app-pub-2486517051650098~3643847367" />
 
         <activity
             android:name=".ui.MainActivity"

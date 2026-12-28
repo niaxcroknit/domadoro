@@ -37,6 +37,8 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import androidx.compose.ui.unit.dp
+import com.google.android.gms.ads.AdView
 import com.tomatotimer.app.R
 import com.tomatotimer.app.data.Prefs
 import com.tomatotimer.app.data.ThemeMode
@@ -51,6 +53,7 @@ class MainActivity : ComponentActivity() {
 
     private var inPip by mutableStateOf(false)
     private var pipSource: Rect? = null
+    private var adView: AdView? = null
 
     private val askNotification = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         if (!granted) Toast.makeText(this,
@@ -87,9 +90,26 @@ class MainActivity : ComponentActivity() {
         com.tomatotimer.app.widget.TimerWidget.updateAll(this)
     }
 
+    override fun onResume() {
+        super.onResume()
+        adView?.resume()
+    }
+
+    override fun onPause() {
+        adView?.pause()
+        super.onPause()
+    }
+
+    override fun onDestroy() {
+        adView?.destroy()
+        adView = null
+        super.onDestroy()
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         inPip = isInPictureInPictureMode
+        val banner = createBanner(this).also { adView = it }
         addOnPictureInPictureModeChangedListener { info -> inPip = info.isInPictureInPictureMode }
 
         setContent {
@@ -116,12 +136,18 @@ class MainActivity : ComponentActivity() {
                     if (inPip) {
                         PipScreen()
                     } else {
-                        TomatoAppContent(
-                            pipSupported = pipSupported,
-                            onEnterPip = ::enterPip,
-                            onPrimary = ::onPrimary,
-                            onFaceBounds = { if (pipSource != it) { pipSource = it; updatePipParams() } },
-                        )
+                        // 작은 창(PIP)에는 광고가 없어요.
+                        WithBottomBanner(
+                            height = (banner.adSize?.height ?: 50).dp,
+                            banner = { AdBanner(banner) },
+                        ) {
+                            TomatoAppContent(
+                                pipSupported = pipSupported,
+                                onEnterPip = ::enterPip,
+                                onPrimary = ::onPrimary,
+                                onFaceBounds = { if (pipSource != it) { pipSource = it; updatePipParams() } },
+                            )
+                        }
                     }
                 }
             }

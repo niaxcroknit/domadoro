@@ -14,8 +14,8 @@ android {
         applicationId = "com.tomatotimer.app"
         minSdk = 26 // PIP(작은 창)는 Android 8.0부터 지원
         targetSdk = 36
-        versionCode = 5
-        versionName = "1.2"
+        versionCode = 6
+        versionName = "1.3"
     }
 
     buildTypes {
@@ -39,6 +39,8 @@ android {
 
     buildFeatures {
         compose = true
+        // ▶ 실행이면 테스트 광고, 출시용이면 진짜 광고를 고르기 위해 필요
+        buildConfig = true
     }
 
     testOptions {
@@ -65,6 +67,11 @@ dependencies {
     implementation("androidx.activity:activity-compose:1.9.3")
     implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.8.7")
     implementation("androidx.lifecycle:lifecycle-runtime-compose:2.8.7")
+
+    // 하단 배너 광고(AdMob)
+    implementation("com.google.android.gms:play-services-ads:25.5.0")
+    // 광고 SDK가 끌고 오는 옛 fragment 때문에 생기는 출시 검사 오류 방지 (알림 권한 요청에 1.3.0+ 필요)
+    implementation("androidx.fragment:fragment:1.8.5")
 
     implementation("androidx.compose.ui:ui")
     implementation("androidx.compose.foundation:foundation")

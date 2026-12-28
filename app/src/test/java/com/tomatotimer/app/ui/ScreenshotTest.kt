@@ -120,6 +120,25 @@ class ScreenshotTest {
         captureScreenRoboImage("build/screens/11-label-menu.png")
     }
 
+    /** 배너 자리가 생겨도 화면이 잘리지 않는지(보통 폰, 작은 폰) */
+    private fun withBanner(palette: Palette, tab: Tab) = compose.setContent {
+        MaterialTheme {
+            CompositionLocalProvider(LocalPalette provides palette) {
+                WithBottomBanner(height = 58.dp, banner = { Box(Modifier.size(width = 320.dp, height = 50.dp).background(Color.Gray)) }) {
+                    TomatoAppContent(pipSupported = true, onEnterPip = {}, onPrimary = {}, startTab = tab)
+                }
+            }
+        }
+    }
+
+    @Test fun bannerTimer() { withBanner(DayPalette, Tab.TIMER); shot("14-banner-timer") }
+
+    @Test fun bannerBasketNight() { withBanner(NightPalette, Tab.BASKET); shot("15-banner-basket-night") }
+
+    @Test
+    @Config(sdk = [35], qualifiers = "w360dp-h640dp-xxhdpi")
+    fun bannerSmallPhone() { withBanner(DayPalette, Tab.TIMER); shot("16-banner-small") }
+
     @Test fun widget() {
         compose.setContent {
             Box(Modifier.background(Color(0xFF9AA3B5)).padding(16.dp)) {

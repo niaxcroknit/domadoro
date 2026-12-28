@@ -19,7 +19,7 @@ jobs:
       - name: Build debug APK and run unit tests
         run: |
           chmod +x gradlew
-          ./gradlew assembleDebug testDebugUnitTest --stacktrace
+          ./gradlew assembleDebug testDebugUnitTest bundleRelease --stacktrace
       - uses: actions/upload-artifact@v4
         with:
           name: domadoro-debug-apk
