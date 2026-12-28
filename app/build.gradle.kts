@@ -15,7 +15,7 @@ android {
         minSdk = 26 // PIP(작은 창)는 Android 8.0부터 지원
         targetSdk = 36
         versionCode = 6
-        versionName = "1.3"
+        versionName = "1.4"
     }
 
     buildTypes {
