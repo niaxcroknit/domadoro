@@ -124,7 +124,7 @@ class ScreenshotTest {
     private fun withBanner(palette: Palette, tab: Tab) = compose.setContent {
         MaterialTheme {
             CompositionLocalProvider(LocalPalette provides palette) {
-                WithBottomBanner(height = 58.dp, banner = { Box(Modifier.size(width = 320.dp, height = 50.dp).background(Color.Gray)) }) {
+                WithBottomBanner(show = tab != Tab.TIMER, height = 58.dp, banner = { Box(Modifier.size(width = 320.dp, height = 50.dp).background(Color.Gray)) }) {
                     TomatoAppContent(pipSupported = true, onEnterPip = {}, onPrimary = {}, startTab = tab)
                 }
             }
@@ -137,7 +137,7 @@ class ScreenshotTest {
 
     @Test
     @Config(sdk = [35], qualifiers = "w360dp-h640dp-xxhdpi")
-    fun bannerSmallPhone() { withBanner(DayPalette, Tab.TIMER); shot("16-banner-small") }
+    fun bannerSmallPhone() { withBanner(DayPalette, Tab.SETTINGS); shot("16-banner-small") }
 
     @Test fun widget() {
         compose.setContent {

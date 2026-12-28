@@ -32,30 +32,36 @@ private const val AD_UNIT_REAL = "ca-app-pub-2486517051650098/3599381229"
 /** 구글 테스트 배너 ID. ▶로 실행할 때 써서, 내 광고를 내가 누르는 사고를 막아요. */
 private const val AD_UNIT_TEST = "ca-app-pub-3940256099942544/9214589741"
 
-/** 배너를 만들고, 광고 준비가 끝나면 불러와요. 화면은 기다리지 않아요. */
+/** 배너 칸만 만들어요. 광고는 [startBanner]를 부를 때 처음 불러와요. */
 @Suppress("DEPRECATION")
 fun createBanner(activity: Activity): AdView {
     val width = activity.resources.configuration.smallestScreenWidthDp.coerceAtLeast(320)
-    val ad = AdView(activity).apply {
+    return AdView(activity).apply {
         adUnitId = if (BuildConfig.DEBUG) AD_UNIT_TEST else AD_UNIT_REAL
         setAdSize(AdSize.getCurrentOrientationAnchoredAdaptiveBannerAdSize(activity, width))
     }
+}
+
+/** 광고 준비를 뒤에서 하고, 끝나면 불러와요. 화면은 기다리지 않아요. */
+fun startBanner(activity: Activity, ad: AdView) {
     thread {
         MobileAds.initialize(activity) {
             activity.runOnUiThread { if (!activity.isDestroyed) ad.loadAd(AdRequest.Builder().build()) }
         }
     }
-    return ad
 }
 
-/** 위: 앱 화면 / 아래: 배너. 광고가 늦게 떠도 화면이 들썩이지 않게 자리를 먼저 잡아 둬요. */
+/**
+ * 위: 앱 화면 / 아래: 배너. 광고가 늦게 떠도 화면이 들썩이지 않게 자리를 먼저 잡아 둬요.
+ * 타이머 화면에서는 show = false: 작은 폰에서 토마토가 작아지고 집중에도 방해돼서 광고를 빼요.
+ */
 @Composable
-fun WithBottomBanner(height: Dp, banner: @Composable () -> Unit, content: @Composable () -> Unit) {
+fun WithBottomBanner(show: Boolean, height: Dp, banner: @Composable () -> Unit, content: @Composable () -> Unit) {
     val p = LocalPalette.current
     Column(Modifier.fillMaxSize().background(p.sheet)) {
         // 내비게이션 바 여백은 맨 아래 광고 칸이 챙기니, 위쪽 화면에서는 빼요.
-        Box(Modifier.weight(1f).consumeWindowInsets(WindowInsets.navigationBars)) { content() }
-        Box(
+        Box(if (show) Modifier.weight(1f).consumeWindowInsets(WindowInsets.navigationBars) else Modifier.weight(1f)) { content() }
+        if (show) Box(
             Modifier
                 .fillMaxWidth()
                 .navigationBarsPadding()

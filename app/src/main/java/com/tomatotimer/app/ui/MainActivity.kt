@@ -54,6 +54,18 @@ class MainActivity : ComponentActivity() {
     private var inPip by mutableStateOf(false)
     private var pipSource: Rect? = null
     private var adView: AdView? = null
+    private var adStarted = false
+    private var adTab by mutableStateOf(false)
+
+    /** 타이머가 아닌 화면을 처음 열 때 광고를 불러와요. */
+    private fun onTab(tab: Tab) {
+        adTab = tab != Tab.TIMER
+        val ad = adView ?: return
+        if (adTab && !adStarted) {
+            adStarted = true
+            startBanner(this, ad)
+        } else if (adTab) ad.resume() else ad.pause()
+    }
 
     private val askNotification = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         if (!granted) Toast.makeText(this,
@@ -92,7 +104,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
-        adView?.resume()
+        if (adTab) adView?.resume()
     }
 
     override fun onPause() {
@@ -136,8 +148,9 @@ class MainActivity : ComponentActivity() {
                     if (inPip) {
                         PipScreen()
                     } else {
-                        // 작은 창(PIP)에는 광고가 없어요.
+                        // 광고는 바구니·설정 화면에만. 타이머 화면과 작은 창(PIP)에는 없어요.
                         WithBottomBanner(
+                            show = adTab,
                             height = (banner.adSize?.height ?: 50).dp,
                             banner = { AdBanner(banner) },
                         ) {
@@ -146,6 +159,7 @@ class MainActivity : ComponentActivity() {
                                 onEnterPip = ::enterPip,
                                 onPrimary = ::onPrimary,
                                 onFaceBounds = { if (pipSource != it) { pipSource = it; updatePipParams() } },
+                                onTab = ::onTab,
                             )
                         }
                     }
@@ -226,8 +240,10 @@ fun TomatoAppContent(
     onPrimary: () -> Unit,
     startTab: Tab = Tab.TIMER,
     onFaceBounds: (Rect) -> Unit = {},
+    onTab: (Tab) -> Unit = {},
 ) {
     var tab by rememberSaveable { mutableStateOf(startTab) }
+    LaunchedEffect(tab) { onTab(tab) }
     val p = LocalPalette.current
     val bottomBar: @Composable () -> Unit = { BottomNav(current = tab, onSelect = { tab = it }) }
 
