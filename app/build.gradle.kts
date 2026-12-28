@@ -33,10 +33,6 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 
-    kotlinOptions {
-        jvmTarget = "17"
-    }
-
     buildFeatures {
         compose = true
         // ▶ 실행이면 테스트 광고, 출시용이면 진짜 광고를 고르기 위해 필요
@@ -51,6 +47,12 @@ android {
                 it.systemProperty("roborazzi.test.record", "true")
             }
         }
+    }
+}
+
+kotlin {
+    compilerOptions {
+        jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
     }
 }
 
